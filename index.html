@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202923">
+  <title>Épicerie — Gestion de stock</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Accueil">
+        <span class="brand-mark">E</span>
+        <span><strong>ÉPICERIE</strong><small>GESTION DE STOCK</small></span>
+      </a>
+      <div class="store-label">MAGASIN</div>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-view="dashboard"><span>▦</span> Vue générale</button>
+        <button class="nav-link" data-view="inventory"><span>▤</span> Inventaire</button>
+        <button class="nav-link" data-view="movements"><span>⇄</span> Mouvements</button>
+        <button class="nav-link" data-view="sales"><span>▣</span> Ventes</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="demo-dot"></span> Mode démonstration
+        <small>Les données sont enregistrées dans ce navigateur.</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">E</span><strong>ÉPICERIE</strong></div>
+        <div class="topbar-spacer"></div>
+        <span class="today" id="today-label"></span>
+        <button class="icon-button" id="alerts-button" aria-label="Voir les alertes">♧<span class="notification-dot"></span></button>
+      </header>
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow" id="page-eyebrow">TABLEAU DE BORD</p>
+          <h1 id="page-title">Vue générale</h1>
+          <p class="subheading" id="page-subtitle">Voici l'état de votre magasin aujourd'hui.</p>
+        </div>
+        <button class="primary-button" id="heading-action" data-action="add-product">＋ Ajouter un produit</button>
+      </section>
+      <div id="view-root" aria-live="polite"></div>
+      <footer>ÉPICERIE <span>•</span> Gestion de stock <span class="footer-version">Version 0.2 — Démonstration locale</span></footer>
+    </main>
+  </div>
+
+  <dialog id="product-dialog" class="modal">
+    <form id="product-form" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">CATALOGUE</p><h2 id="product-dialog-title">Nouveau produit</h2></div><button type="button" class="close-button" data-close="product-dialog">×</button></div>
+      <input type="hidden" id="product-id">
+      <label>Nom du produit<input id="product-name" required placeholder="Ex. Boga Cidre 24 cl"></label>
+      <div class="form-grid">
+        <label>Catégorie<select id="product-category"><option>Boissons</option><option>Produits laitiers</option><option>Épicerie</option><option>Snacks & biscuits</option><option>Hygiène & entretien</option><option>Autres</option></select></label>
+        <label>Marque<input id="product-brand" placeholder="Ex. SFBT"></label>
+        <label>Prix d'achat (DT)<input id="product-cost" type="number" min="0" step="0.001" placeholder="0.000"></label>
+        <label>Prix de vente (DT)<input id="product-price" type="number" min="0" step="0.001" required placeholder="0.000"></label>
+        <label>Quantité en stock<input id="product-quantity" type="number" min="0" step="1" required value="0"></label>
+        <label>Seuil d'alerte<input id="product-threshold" type="number" min="0" step="1" value="5"></label>
+        <label class="full-width">Code-barres<input id="product-barcode" placeholder="Optionnel"></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close="product-dialog">Annuler</button><button type="submit" class="primary-button">Enregistrer le produit</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="movement-dialog" class="modal">
+    <form id="movement-form" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">INVENTAIRE</p><h2>Nouveau mouvement</h2></div><button type="button" class="close-button" data-close="movement-dialog">×</button></div>
+      <label>Produit<select id="movement-product" required></select></label>
+      <div class="form-grid">
+        <label>Type<select id="movement-type"><option value="in">Entrée</option><option value="out">Sortie</option><option value="adjust">Ajustement</option></select></label>
+        <label>Quantité<input id="movement-quantity" type="number" min="1" step="1" value="1" required></label>
+      </div>
+      <label>Motif<input id="movement-note" placeholder="Ex. Réception fournisseur, casse..."></label>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close="movement-dialog">Annuler</button><button type="submit" class="primary-button">Valider le mouvement</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="sale-dialog" class="modal">
+    <form id="sale-form" method="dialog">
+      <div class="modal-header"><div><p class="eyebrow">CAISSE</p><h2>Enregistrer une vente</h2></div><button type="button" class="close-button" data-close="sale-dialog">×</button></div>
+      <label>Produit<select id="sale-product" required></select></label>
+      <div class="form-grid">
+        <label>Quantité<input id="sale-quantity" type="number" min="1" step="1" value="1" required></label>
+        <label>Prix unitaire (DT)<input id="sale-price" type="number" min="0" step="0.001" required></label>
+      </div>
+      <p class="form-hint" id="sale-stock-hint"></p>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close="sale-dialog">Annuler</button><button type="submit" class="primary-button">Confirmer la vente</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
